@@ -582,10 +582,11 @@ end
 ---@param window any
 ---@param pane any
 ---@param name string
+---@param file? string its file, as `store.list` returned it
 ---@return boolean
-function M.forget(window, pane, name)
+function M.forget(window, pane, name, file)
   local store = require "harbor.session.store"
-  local ok, err = store.delete(name)
+  local ok, err = store.delete(name, nil, file)
   if not ok then
     store.report("delete " .. name, err)
     return false
@@ -693,10 +694,11 @@ end
 ---@param window any
 ---@param pane any
 ---@param name string
+---@param file? string its file, as `store.list` returned it
 ---@return boolean
-function M.forget_snapshot(kind, window, pane, name)
+function M.forget_snapshot(kind, window, pane, name, file)
   local store = require "harbor.session.store"
-  local ok, err = store.delete(name, kind)
+  local ok, err = store.delete(name, kind, file)
   if not ok then
     store.report(("delete %s %s"):format(kind, name), err)
     return false

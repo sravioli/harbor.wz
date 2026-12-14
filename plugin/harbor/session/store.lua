@@ -343,9 +343,11 @@ end
 
 ---@param name string
 ---@param kind? harbor.SessionKind
+---@param file? string the file `list` returned for `name`: needed when a long
+---  name was truncated in the file name and the document cannot be read
 ---@return boolean ok, string|nil err
-function M.delete(name, kind)
-  local path = M.path_for(name, kind)
+function M.delete(name, kind, file)
+  local path = file or M.path_for(name, kind)
   local ok, err = os.remove(path)
   if not ok then
     return false, err

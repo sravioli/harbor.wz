@@ -327,7 +327,7 @@ function M.dispatch(action, window, pane, e, opts)
         no_hint = "keep the session",
       }
       run = function(w, p)
-        workspace.forget(w, p, e.name)
+        workspace.forget(w, p, e.name, e.file)
       end
     elseif e.kind == "tab" or e.kind == "window" then
       ask = {
@@ -339,7 +339,7 @@ function M.dispatch(action, window, pane, e, opts)
         no_hint = "keep the snapshot",
       }
       run = function(w, p)
-        workspace.forget_snapshot(e.kind, w, p, e.name)
+        workspace.forget_snapshot(e.kind, w, p, e.name, e.file)
       end
     else
       -- The selector already closed (actions send Enter); reopen it with the

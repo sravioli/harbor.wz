@@ -124,6 +124,21 @@ describe("harbor.session.store", function()
     assert.are.equal(name, assert(store.read(listed[1].name)).name)
   end)
 
+  it("deletes an unreadable session with a truncated file stem by its file", function()
+    local name = ("プロジェクト"):rep(3)
+    assert.is_true(store.write(doc(name)))
+    local path = store.path_for(name)
+    local fh = assert(io.open(path, "w"))
+    fh:write "{"
+    fh:close()
+    require("wezterm")._dirs[store.dir()] = { path }
+    local listed = store.list()[1]
+    assert.are_not.equal(name, listed.name) -- only the lossy decoded stem is known
+    assert.is_false((store.delete(listed.name)))
+    assert.is_true(store.delete(listed.name, nil, listed.file))
+    assert.is_nil(io.open(path, "rb"))
+  end)
+
   it("lists sessions from file names without parsing", function()
     local wezterm = require "wezterm"
     wezterm._dirs[store.dir()] = {
