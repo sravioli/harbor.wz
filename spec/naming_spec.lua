@@ -60,6 +60,22 @@ describe("harbor.naming", function()
       end
     end)
 
+    it("encodes Windows device names on Windows only", function()
+      local fs = require("harbor.deps").warp.filesystem
+      local was = fs.is_win
+      fs.is_win = true
+      local stems = {}
+      for _, name in ipairs { "aux", "NUL", "com1", "Lpt9", "auxiliary", "cot1" } do
+        stems[#stems + 1] = naming.encode(name)
+        assert.are.equal(name, naming.decode(stems[#stems]))
+      end
+      fs.is_win = false
+      local plain = naming.encode "aux"
+      fs.is_win = was
+      assert.are.same({ "%61ux", "%4EUL", "%63om1", "%4Cpt9", "auxiliary", "cot1" }, stems)
+      assert.are.equal("aux", plain)
+    end)
+
     it("caps long names with a hash suffix", function()
       local a = naming.encode(string.rep("x", 300) .. "1")
       local b = naming.encode(string.rep("x", 300) .. "2")

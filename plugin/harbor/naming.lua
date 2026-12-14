@@ -82,6 +82,9 @@ end
 
 local MAX_FILE_STEM = 120
 
+---Windows device names (with `com0`-`com9` and `lpt0`-`lpt9`).
+local DEVICES = { con = true, prn = true, aux = true, nul = true }
+
 ---Encode an arbitrary name into a portable file stem (percent encoding).
 ---@param name string
 ---@return string
@@ -90,6 +93,13 @@ function M.encode(name)
     return ("%%%02X"):format(c:byte())
   end)
   enc = enc:gsub(" ", "+")
+  -- `aux.json`, `nul.json`, ... open a device on Windows: encode the first
+  -- letter. Windows only, so existing files elsewhere keep their names.
+  local lower = enc:lower()
+  local device = DEVICES[lower] or lower:match "^com%d$" or lower:match "^lpt%d$"
+  if device and deps.warp.filesystem.is_win then
+    enc = ("%%%02X"):format(enc:byte()) .. enc:sub(2)
+  end
   if #enc > MAX_FILE_STEM then
     -- Keep it unique and reversible via the name stored inside the document.
     local h = 0
