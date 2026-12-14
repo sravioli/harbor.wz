@@ -371,23 +371,31 @@ function M.dispatch(action, window, pane, e, opts)
   elseif action == "rename" then
     if e.kind == "workspace" or e.kind == "saved" or e.kind == "tab" or e.kind == "window" then
       prompt(window, pane, "Rename " .. e.name, e.name, function(new)
-        if e.kind == "workspace" then
+        new = new:gsub("^%s+", ""):gsub("%s+$", "")
+        local ok, err = true, nil
+        if new == "" then
+          ok = true -- nothing to rename
+        elseif e.kind == "workspace" then
           workspace.rename(window, pane, e.name, new)
+        elseif e.kind == "saved" and new ~= e.name and workspace.exists(new) then
+          -- The live workspace's next save would overwrite the renamed session.
+          ok, err = false, "a workspace named " .. new .. " is open"
         else
-          local ok, err = require("harbor.session.store").rename(
+          ok, err = require("harbor.session.store").rename(
             e.name,
             new,
             (e.kind == "tab" or e.kind == "window") and e.kind or nil
           )
-          if not ok then
-            log:warn("rename failed: %s", err)
-            util.notify(window, "Rename failed: " .. tostring(err))
-          elseif e.kind == "saved" then
+          if ok and e.kind == "saved" then
             -- `has_session` caches by name for 30 s.
             local state = require "harbor.state"
             state.invalidate("session:" .. e.name)
             state.invalidate("session:" .. new)
           end
+        end
+        if not ok then
+          log:warn("rename failed: %s", err)
+          util.notify(window, "Rename failed: " .. tostring(err))
         end
         reopen(window, pane, opts)
       end, function()

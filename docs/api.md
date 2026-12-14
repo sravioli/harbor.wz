@@ -160,8 +160,10 @@ harbor.create(window: any, pane: any, name: string, root?: string, opts?: { doma
 ```
 
 Create workspace `name` (rooted at `root` when given) and switch to it.
-Switches without creating when `name` already exists. `opts.domain`
-spawns in that mux domain; `opts.layout` is a layout name, table or function.
+Switches without creating when `name` already exists. A saved session that
+is not open keeps its name: when `root` is that session's directory it is
+restored, otherwise nothing is created. `opts.domain` spawns in that mux
+domain; `opts.layout` is a layout name, table or function.
 
 **Parameters:**
 
@@ -182,6 +184,7 @@ harbor.rename(window: any, pane: any, old: string, new: string) -> ok: boolean
 ```
 
 Rename workspace `old` to `new`, merging into `new` when it already exists.
+Refuses a `new` that only a saved session holds, so no save overwrites it.
 
 **Parameters:**
 

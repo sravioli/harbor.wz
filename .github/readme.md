@@ -128,6 +128,12 @@ project discovery, pinned paths, and custom sources.
 | `Ctrl+O`   | Prompt for a directory, prefilled from the selection when available.                        |
 | `Ctrl+S`   | Save the selected live workspace.                                                           |
 
+A saved session that is not open keeps its name. Renaming a workspace onto it,
+renaming another saved session onto an open workspace, or creating a workspace
+with that name is refused, so no save can overwrite the session. Opening its
+own directory restores it. Another directory with the same base name gets a
+qualified name, such as `api (src)`.
+
 Ctrl+D and `harbor.action.close()` ask first. "No" is preselected and Esc
 cancels. Set `picker.confirm = false` to skip the question. Closing saves the
 workspace first and aborts if that save fails (`sessions.save_on_close`), so a

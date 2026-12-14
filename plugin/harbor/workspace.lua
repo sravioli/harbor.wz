@@ -148,7 +148,24 @@ local function taken_names()
   return taken
 end
 
+---Path key of the saved session `name`, or `true` when it has none (or
+---cannot be read); nil when no session is saved under `name`.
+---@param name string
+---@return string|true|nil
+local function saved_owner(name)
+  local store = require "harbor.session.store"
+  if not store.exists(name) then
+    return nil
+  end
+  local doc = store.read(name)
+  return doc and util.path_key(doc.path) or true
+end
+
 ---Create a workspace (optionally rooted at `root`) and switch to it.
+---
+---A saved session that is not open owns its name: a new workspace would be
+---saved over it. When `root` is the session's own directory the session is
+---restored instead; otherwise creation is refused.
 ---@param window any
 ---@param pane any
 ---@param name string
@@ -159,6 +176,14 @@ function M.create(window, pane, name, root, opts)
   opts = opts or {}
   if M.exists(name) then
     return M.switch(window, pane, name)
+  end
+  local owner = saved_owner(name)
+  if owner then
+    if root and owner == util.path_key(root) then
+      return (M.restore(window, pane, name))
+    end
+    util.notify(window, "A saved session is named " .. name .. "; restore or delete it first")
+    return false
   end
 
   local lay = opts.layout
@@ -214,7 +239,21 @@ function M.open_dir(window, pane, p, opts)
   if not root then
     return false
   end
-  local name = opts.name or naming.unique_name(root, taken_names())
+  local name = opts.name
+  if not name then
+    -- Saved sessions own their names too: reuse one for the same directory,
+    -- otherwise qualify the name so the session is never saved over.
+    local taken, key = taken_names(), util.path_key(root)
+    name = naming.unique_name(root, taken)
+    while taken[name] == nil do
+      local owner = saved_owner(name)
+      if not owner or owner == key then
+        break
+      end
+      taken[name] = owner
+      name = naming.unique_name(root, taken)
+    end
+  end
 
   local cfg = config.get().sources.zoxide
   if cfg.enabled and cfg.add_on_open then
@@ -256,7 +295,9 @@ function M.rename(window, pane, old, new)
   end
   local merged = M.exists(new)
   local store = require "harbor.session.store"
-  if not merged and store.exists(old) and store.exists(new) then
+  -- Renaming onto a saved session that is not open would let the next save
+  -- of the renamed workspace overwrite it.
+  if not merged and store.exists(new) then
     util.notify(window, "Saved session already exists: " .. new)
     return false
   end

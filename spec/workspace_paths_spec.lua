@@ -156,6 +156,43 @@ describe("harbor.workspace paths", function()
       assert.equal(dir, added)
     end)
 
+    describe("next to a saved session that is not open", function()
+      local function save(name, path)
+        local doc =
+          { name = name, path = path, windows = { { tabs = { { root = { pane = {} } } } } } }
+        assert.is_true(store.write(doc))
+      end
+
+      it("refuses to create a workspace under its name", function()
+        save("api", "/elsewhere")
+        local w = window()
+        assert.is_false(ws.create(w, "pane", "api"))
+        assert.same({ "A saved session is named api; restore or delete it first" }, w.toasts)
+      end)
+
+      it("qualifies a directory's name, or restores the session of that directory", function()
+        local base = require("harbor.naming").base_name(dir)
+        save(base, "/elsewhere")
+        local spawned
+        wt.mux.spawn_window = function(args)
+          spawned = args
+          return fixture.spawn(args)
+        end
+        assert.is_true(ws.open_dir(window(), "pane", dir, { layout = false }))
+        assert.is_not_nil(spawned)
+        assert.are_not.equal(base, spawned.workspace)
+
+        save(base, dir)
+        local restored
+        patch(ws, "restore", function(_, _, name)
+          restored = name
+          return true
+        end)
+        assert.is_true(ws.open_dir(window(), "pane", dir, { layout = false }))
+        assert.equal(base, restored)
+      end)
+    end)
+
     it("opens a domain as a tab, switches to a live one, or creates it", function()
       local w = window()
       require("harbor.config").setup {
@@ -191,6 +228,19 @@ describe("harbor.workspace paths", function()
       local w = window()
       assert.is_false(ws.rename(w, "pane", "a", "fresh"))
       assert.same({ "Saved session already exists: fresh" }, w.toasts)
+    end)
+
+    it("refuses to rename onto a saved session that is not open", function()
+      local doc = { name = "api", windows = { { tabs = { { root = { pane = {} } } } } } }
+      assert.is_true(store.write(doc))
+      local renamed = false
+      patch(wt.mux, "rename_workspace", function()
+        renamed = true
+      end)
+      local w = window()
+      assert.is_false(ws.rename(w, "pane", "a", "api"))
+      assert.is_false(renamed)
+      assert.same({ "Saved session already exists: api" }, w.toasts)
     end)
 
     it("reports a rename the mux refuses", function()

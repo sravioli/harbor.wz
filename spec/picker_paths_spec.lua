@@ -213,6 +213,27 @@ describe("harbor.picker labels and dispatch", function()
       assert.same({ "session:s", "session:s2" }, dropped)
     end)
 
+    it("refuses to rename a saved session onto an open workspace, trimming the name", function()
+      local renamed
+      patch(store, "rename", function(old, new)
+        renamed = { old, new }
+        return true
+      end)
+      patch(workspace, "exists", function(name)
+        return name == "web"
+      end)
+      local w = window()
+      picker.dispatch("rename", w, "pane", { kind = "saved", name = "api" }, {})
+      answer(w, "  web ")
+      assert.is_nil(renamed)
+      assert.same({ "Rename failed: a workspace named web is open" }, w.toasts)
+
+      w = window()
+      picker.dispatch("rename", w, "pane", { kind = "saved", name = "api" }, {})
+      answer(w, " api2 ")
+      assert.same({ "api", "api2" }, renamed)
+    end)
+
     it("does not rename a directory", function()
       picker.dispatch("rename", window(), "pane", { kind = "dir", path = "/x" }, {})
       assert.equal("reopen", calls[1][1])

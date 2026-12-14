@@ -138,8 +138,10 @@ function M.open_dir(window, pane, path, opts)
 end
 
 ---Create workspace `name` (rooted at `root` when given) and switch to it.
----Switches without creating when `name` already exists. `opts.domain`
----spawns in that mux domain; `opts.layout` is a layout name, table or function.
+---Switches without creating when `name` already exists. A saved session that
+---is not open keeps its name: when `root` is that session's directory it is
+---restored, otherwise nothing is created. `opts.domain` spawns in that mux
+---domain; `opts.layout` is a layout name, table or function.
 ---@param window any
 ---@param pane any
 ---@param name string
@@ -151,6 +153,7 @@ function M.create(window, pane, name, root, opts)
 end
 
 ---Rename workspace `old` to `new`, merging into `new` when it already exists.
+---Refuses a `new` that only a saved session holds, so no save overwrites it.
 ---@param window any
 ---@param pane any
 ---@param old string
