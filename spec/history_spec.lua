@@ -66,6 +66,21 @@ describe("harbor.history", function()
     assert.is_nil(history.previous())
   end)
 
+  it("keeps entries another process saved since this one loaded", function()
+    history.visit "a"
+    local wezterm = require "wezterm"
+    local fh = assert(io.open(dir .. "/history.json", "w"))
+    fh:write(wezterm.serde.json_encode {
+      current = "a",
+      workspaces = { { id = "other", at = 2 }, { id = "a", at = 1 } },
+    })
+    fh:close()
+    history.visit "b"
+    local ranks = history.ranks "workspaces"
+    assert.are.same({ b = 1, other = 2, a = 3 }, ranks)
+    assert.are.equal("a", history.previous())
+  end)
+
   it("persists across reloads", function()
     history.visit "a"
     history.visit_dir "/X/Proj"

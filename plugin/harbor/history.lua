@@ -31,6 +31,17 @@ local function get_store()
   return store
 end
 
+---The store re-read from disk, so a read-modify-write keeps entries other
+---WezTerm processes saved since this one last loaded.
+---@return memo.state.Store|nil
+local function fresh()
+  local s = get_store()
+  if s then
+    s:load()
+  end
+  return s
+end
+
 ---Replace `key` wholesale (no deep-merge) and flush.
 ---@param s memo.state.Store
 ---@param key string
@@ -72,8 +83,9 @@ end
 
 ---@param key string
 ---@param id string
-local function touch(key, id)
-  local s = get_store()
+---@param s? memo.state.Store already re-read by the caller
+local function touch(key, id, s)
+  s = s or fresh()
   if not s or type(id) ~= "string" or id == "" then
     return
   end
@@ -93,18 +105,15 @@ end
 ---@param name string
 ---@param from? string workspace that was active before
 function M.visit(name, from)
+  local s = fresh()
   local current = from or M.current()
-  if current ~= name then
-    local s = get_store()
-    if s and current then
-      s:set("previous", current)
-    end
+  if s and current and current ~= name then
+    s:set("previous", current)
   end
-  local s = get_store()
   if s then
     s:set("current", name)
   end
-  touch("workspaces", name)
+  touch("workspaces", name, s)
 end
 
 ---@return string|nil
@@ -123,7 +132,7 @@ end
 ---@param old string
 ---@param new string
 function M.rename(old, new)
-  local s = get_store()
+  local s = fresh()
   if not s then
     return
   end
@@ -148,7 +157,7 @@ end
 ---Forget a workspace.
 ---@param name string
 function M.forget(name)
-  local s = get_store()
+  local s = fresh()
   if not s then
     return
   end
@@ -170,7 +179,7 @@ end
 ---@param name string
 ---@param at number unix time
 function M.saved(name, at)
-  local s = get_store()
+  local s = fresh()
   if not s or type(name) ~= "string" or name == "" then
     return
   end
@@ -186,7 +195,7 @@ end
 ---Forget the save time of session `name`.
 ---@param name string
 function M.forget_saved(name)
-  local s = get_store()
+  local s = fresh()
   if not s then
     return
   end
