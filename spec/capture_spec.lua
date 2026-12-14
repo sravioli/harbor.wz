@@ -139,6 +139,16 @@ describe("harbor.session.capture", function()
       assert.are.equal("hello", d.scrollback)
     end)
 
+    it("skips a process whose argv store.validate would reject", function()
+      local store = require "harbor.session.store"
+      for _, argv in ipairs { { "vi", "x.txt" }, { "nvim", "-c", "a\nb" } } do
+        local d = capture.pane({ pane = fake { exe = "/usr/bin/nvim", argv = argv } }, opts())
+        assert.is_nil(d.process)
+        local doc = { name = "w", windows = { { tabs = { { root = { pane = d } } } } } }
+        assert.is_true((store.validate(doc)))
+      end
+    end)
+
     it("never records non-allowlisted processes", function()
       local d =
         capture.pane({ pane = fake { exe = "/usr/bin/ssh", argv = { "ssh", "secret" } } }, opts())

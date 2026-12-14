@@ -52,15 +52,10 @@ local function valid_tree(node, depth)
     end
     if leaf.process then
       local proc = leaf.process
-      if type(proc) ~= "table" or type(proc.name) ~= "string" or not array(proc.argv) then
-        return false
-      end
-      for _, arg in ipairs(proc.argv) do
-        if type(arg) ~= "string" or arg:find "[%z\1-\8\10-\31\127]" then
-          return false
-        end
-      end
-      if require("harbor.session.capture").process_name(proc.argv[1]) ~= proc.name then
+      if
+        not (type(proc) == "table" and array(proc.argv))
+        or not require("harbor.session.capture").valid_process(proc)
+      then
         return false
       end
     end

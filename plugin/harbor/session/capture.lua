@@ -235,6 +235,26 @@ function M.process_name(exe)
   return (base:gsub("%.exe$", ""))
 end
 
+---Whether `proc` is a process record that a session may hold: a name, a
+---non-empty argv of strings without control characters (tab allowed), and
+---`argv[1]` naming the same program.
+---@param proc any
+---@return boolean
+function M.valid_process(proc)
+  if type(proc) ~= "table" or type(proc.name) ~= "string" or type(proc.argv) ~= "table" then
+    return false
+  end
+  if #proc.argv == 0 then
+    return false
+  end
+  for _, arg in ipairs(proc.argv) do
+    if type(arg) ~= "string" or arg:find "[%z\1-\8\10-\31\127]" then
+      return false
+    end
+  end
+  return M.process_name(proc.argv[1]) == proc.name
+end
+
 ---Capture one pane.
 ---@param item table panes_with_info item
 ---@param opts { scrollback: table, processes: table, allow: table<string, true> }
@@ -270,8 +290,15 @@ function M.pane(item, opts)
       if #argv == 0 then
         argv[1] = info.executable or name
       end
-      data.process = { name = name, argv = argv }
-      log:debug("captured process %s", name)
+      local proc = { name = name, argv = argv }
+      -- `vi` linked to nvim, or an argument with a newline: skip the replay
+      -- rather than write a leaf `store.validate` rejects (the save would fail).
+      if M.valid_process(proc) then
+        data.process = proc
+        log:debug("captured process %s", name)
+      else
+        log:debug("not capturing process %s: argv cannot be replayed", name)
+      end
     end
   end
 
