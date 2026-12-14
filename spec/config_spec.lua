@@ -30,6 +30,16 @@ describe("harbor.config", function()
     end
   end)
 
+  it("drops one bad list item and keeps the rest of the list and config", function()
+    local cfg = config.parse {
+      sources = { order = { "saved", "bogus", "zoxide" } },
+      sessions = { backup = false, autosave = { exclude = { "a", 5, "b" } } },
+    }
+    assert.are.same({ "saved", "zoxide" }, cfg.sources.order)
+    assert.are.same({ "a", "b" }, cfg.sessions.autosave.exclude)
+    assert.is_false(cfg.sessions.backup)
+  end)
+
   it("keeps valid options when another one is invalid", function()
     local cfg = config.parse {
       naming = { replace_dots = true, max_length = 1 },
