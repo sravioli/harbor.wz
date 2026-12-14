@@ -22,7 +22,7 @@ local state = require "harbor.state"
 ---@class Harbor
 local M = {}
 
-M.VERSION = "0.3.1"
+M.VERSION = "1.0.0"
 
 ---Events emitted as `(window, pane, payload)`.
 M.events = {

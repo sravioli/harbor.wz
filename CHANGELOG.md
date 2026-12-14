@@ -2,6 +2,24 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [1.0.0](https://github.com/sravioli/harbor.wz/compare/4b04a9d75fb4209943fbb609522a0a8fbc1580e1..1.0.0) - 2026-12-14
+#### Bug Fixes
+- (**capture**) skip processes the store would reject - ([bd1a16a](https://github.com/sravioli/harbor.wz/commit/bd1a16ab79b55cbc315dc8a27cbc1f593087db0e)) - sravioli
+- (**history**) reload the store before recording - ([49d67f6](https://github.com/sravioli/harbor.wz/commit/49d67f686d616197c5691169e32768c0390c7e22)) - sravioli
+- (**naming**) encode Windows device names - ([15c215b](https://github.com/sravioli/harbor.wz/commit/15c215b15cfb73375ad7da78ecffc4db5b66dfe6)) - sravioli
+- (**store**) delete a session by the file list returned - ([901530a](https://github.com/sravioli/harbor.wz/commit/901530a256a82c1563db8c60f6bdd705b4947038)) - sravioli
+- (**workspace**) never give a new or renamed workspace a saved session's name - ([de3f9d0](https://github.com/sravioli/harbor.wz/commit/de3f9d0abe526b2e2057c84b8c21443b6810323f)) - sravioli
+#### Documentation
+- (**readme**) stop listing a fixed harbor.VERSION value - ([bf28899](https://github.com/sravioli/harbor.wz/commit/bf288997a7cc0692fc9f9e9ccef134b7f2f0dff9)) - sravioli
+#### Tests
+- (**config**) keep the rest of a list when one item is invalid - ([b36cf23](https://github.com/sravioli/harbor.wz/commit/b36cf230e6bbd88dda44710610499e98439ee686)) - sravioli
+- (**restore**) replay argv for fish with fish quoting - ([5bf37eb](https://github.com/sravioli/harbor.wz/commit/5bf37eb59249ec006c842c5d636151aaeeac846a)) - sravioli
+#### Continuous Integration
+- pin release actions to commit SHAs - ([e20518c](https://github.com/sravioli/harbor.wz/commit/e20518c8e16e3e3b034d46aee32038f03fef8d6b)) - sravioli
+- install selene from its release binary - ([4b04a9d](https://github.com/sravioli/harbor.wz/commit/4b04a9d75fb4209943fbb609522a0a8fbc1580e1)) - sravioli
+
+- - -
+
 ## [0.3.1](https://github.com/sravioli/harbor.wz/compare/a9886d4e22c63bf7aa1f814fdc193c1d1b6ec8ea..0.3.1) - 2026-11-22
 #### Refactoring
 - load log and ribbon from warp - ([a9886d4](https://github.com/sravioli/harbor.wz/commit/a9886d4e22c63bf7aa1f814fdc193c1d1b6ec8ea)) - sravioli
