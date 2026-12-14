@@ -198,6 +198,20 @@ describe("harbor.session.restore reliability", function()
     wt._run_timers()
     assert.truthy(require("harbor.state").protection "restored")
   end)
+  it("quotes replayed argv for fish so a crafted argument stays one argument", function()
+    local d = doc()
+    local arg = "\\'; echo INJECTED; echo \\'"
+    d.windows[1].tabs[1].root = leaf { process = { name = "nvim", argv = { "nvim", arg } } }
+    assert.is_true(restore.workspace(d))
+    local p = fixture.windows[1].items[1].first
+    function p:get_foreground_process_info()
+      return { executable = "/usr/bin/fish" }
+    end
+    wt._run_timers()
+    -- fish: `\\` and `\'` are the only escapes inside single quotes.
+    assert.are.equal("nvim '\\\\\\'; echo INJECTED; echo \\\\\\''\r", p.sent[1])
+  end)
+
   it("reports timer scheduling failure as an incomplete restore", function()
     local d = doc()
     d.windows[1].tabs[1].root = leaf {
