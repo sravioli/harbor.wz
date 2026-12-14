@@ -22,7 +22,7 @@ Every `harbor.action.*` function returns a key assignment that opens a picker. T
 
 ### `harbor.action.pick()`
 
-Everything in one list: live workspaces with their window, tab and pane counts, pinned directories, projects and domains.
+This picker shows everything in one list: live workspaces with their window, tab and pane counts, pinned directories, projects and domains.
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="assets/pick/light.png">
@@ -34,7 +34,7 @@ Everything in one list: live workspaces with their window, tab and pane counts, 
 
 ### `harbor.action.workspaces()`
 
-Only the live workspaces. The current one is marked.
+This picker shows only the live workspaces and marks the current one.
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="assets/workspaces/light.png">
@@ -43,7 +43,7 @@ Only the live workspaces. The current one is marked.
 
 ### `harbor.action.projects()`
 
-Git projects found under `sources.projects.roots`, and your pinned directories.
+This picker shows Git projects found under `sources.projects.roots`, and your pinned directories.
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="assets/projects/light.png">
@@ -52,7 +52,7 @@ Git projects found under `sources.projects.roots`, and your pinned directories.
 
 ### `harbor.action.sessions()`
 
-Saved sessions. Enter switches to a running workspace or restores one that is not running. In the bar, `harbor.session` marks a workspace that has a saved session.
+This picker shows saved sessions. Enter switches to a running workspace or restores one that is not running. In the bar, `harbor.session` marks a workspace that has a saved session.
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="assets/sessions/light.png">
@@ -61,7 +61,7 @@ Saved sessions. Enter switches to a running workspace or restores one that is no
 
 ### `harbor.action.domains()`
 
-Your configured mux domains. Each opens as its own workspace.
+This picker shows your configured mux domains. Each opens as its own workspace.
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="assets/domains/light.png">
@@ -74,17 +74,16 @@ Your configured mux domains. Each opens as its own workspace.
 
 ### Requirements
 
-Requires **[WezTerm nightly including the prompt-prefill fix (2024-09-22) or newer](https://github.com/wezterm/wezterm/commit/67603e73e05cc6c3818a6b474b923f0e9e6ce971)**
+Harbor requires **[WezTerm nightly including the prompt-prefill fix (2024-09-22) or newer](https://github.com/wezterm/wezterm/commit/67603e73e05cc6c3818a6b474b923f0e9e6ce971)**
 and Git. Stable builds lack required prompt and JSON APIs.
 Configure remote domains beforehand. WSL domains need Windows/WSL.
 
-Automatically loads [warp.wz](https://github.com/sravioli/warp.wz),
-[memo.wz](https://github.com/sravioli/memo.wz),
-[log.wz](https://github.com/sravioli/log.wz), and
+Harbor automatically loads [warp.wz](https://github.com/sravioli/warp.wz)
+(which includes the logger and ribbon),
+[memo.wz](https://github.com/sravioli/memo.wz), and
 [warden.wz](https://github.com/sravioli/warden.wz). Missing dependencies raise.
-Optional [sigil.wz](https://github.com/sravioli/sigil.wz) and
-[ribbon.wz](https://github.com/sravioli/ribbon.wz) provide labels with built-in
-fallbacks. Local API modules take precedence.
+Optional [sigil.wz](https://github.com/sravioli/sigil.wz) provides icons for
+the labels, with built-in fallbacks. Local API modules take precedence.
 
 **zoxide** supplies optional directory history. **fd/fdfind** accelerates
 project discovery, with a Lua-walk fallback. Closing workspaces needs WezTerm's
@@ -128,45 +127,50 @@ project discovery, pinned paths, and custom sources.
 | `Ctrl+O`   | Prompt for a directory, prefilled from the selection when available.                        |
 | `Ctrl+S`   | Save the selected live workspace.                                                           |
 
-A saved session that is not open keeps its name. Renaming a workspace onto it,
-renaming another saved session onto an open workspace, or creating a workspace
-with that name is refused, so no save can overwrite the session. Opening its
-own directory restores it. Another directory with the same base name gets a
-qualified name, such as `api (src)`.
+A saved session that is not open keeps its name. Harbor refuses these
+operations, so no save can overwrite the session:
 
-Ctrl+D and `harbor.action.close()` ask first. "No" is preselected and Esc
-cancels. Set `picker.confirm = false` to skip the question. Closing saves the
-workspace first and aborts if that save fails (`sessions.save_on_close`), so a
-closed workspace stays restorable. A workspace protected after a partial
-restore is closed without overwriting its snapshot. Closing a workspace targets
-all its panes, and Harbor refuses to close the only workspace. A failed mux or
-saved-file operation can leave a rename or merge partly complete. Check diagnostics before retrying. InputSelector keeps its
-Ctrl+N/P/J/K navigation and cancel keys.
+- Renaming a workspace onto it.
+- Renaming another saved session onto an open workspace.
+- Creating a workspace with that name.
+
+Opening its own directory restores it. Another directory with the same base
+name gets a qualified name, such as `api (src)`.
+
+Ctrl+D and `harbor.action.close()` ask first. The question preselects "No",
+and Esc cancels. Set `picker.confirm = false` to skip the question. Closing
+saves the workspace first and aborts if that save fails
+(`sessions.save_on_close`), so a closed workspace stays restorable. Harbor
+closes a workspace that is protected after a partial restore, but does not
+overwrite its snapshot. Closing a workspace targets all its panes, and Harbor
+refuses to close the only workspace. A failed mux or saved-file operation can
+leave a rename or merge partly complete. Check diagnostics before retrying.
+InputSelector keeps its Ctrl+N/P/J/K navigation and cancel keys.
 
 ### Save and resume a session
 
 Bind `harbor.action.save()` to capture the active workspace and
 `harbor.action.restore()` to prompt for a saved name. Restoring an already-live
-name switches to it rather than overwriting it. Saved entries show how long ago
-they were saved.
+name switches to it rather than overwriting it. Each saved entry shows how long
+ago Harbor saved it.
 
 WezTerm has no event before it quits. To save on exit, bind
 `harbor.action.quit()` where you quit: it saves every live workspace, then quits,
 and refuses to quit when a save fails. Closing windows through the window
 manager, or closing the last pane, bypasses it. Enable autosave for those cases.
 
-Tabs and windows can also be saved on their own and loaded back later. A tab
-snapshot is added to the current window. A window snapshot opens in the active
-workspace. Snapshots appear in the picker as `tab` and `window` entries.
+You can also save a tab or a window on its own and load it again later. Harbor
+adds a tab snapshot to the current window. A window snapshot opens in the
+active workspace. Snapshots appear in the picker as `tab` and `window` entries.
 `Ctrl+D` deletes them and `Ctrl+R` renames them. A snapshot never replaces or
 overwrites a workspace session of the same name. If you set `sources.order`
 yourself, add `"snapshots"` to it or the snapshot entries will not appear.
 
-Sessions preserve windows and tabs, splits, git branches, directories, domains, tab and window
-titles, focus, and zoom. Scrollback captures sanitized text and SGR colors,
-but skips the alternate screen. Harbor replays only allowlisted local foreground
-command arguments. It does not restore process memory, unsaved buffers, or
-complete shell state.
+Sessions preserve windows and tabs, splits, git branches, directories, domains,
+tab and window titles, focus, and zoom. Scrollback captures sanitized text and
+SGR colors, but skips the alternate screen. Harbor replays only allowlisted
+local foreground command arguments. It does not restore process memory, unsaved
+buffers, or complete shell state.
 
 Restore only session files you trust. An allowlisted program can execute commands
 through its arguments or configuration. The allowlist is not a sandbox.
@@ -197,14 +201,15 @@ harbor.setup {
 ```
 
 For a new workspace, tabs accept `cwd` (root-relative), `args`, `env`, `cmd`,
-`active`, and `splits`. Splits add `direction` (`Right`, `Left`, `Bottom`, `Top`), `size`
-(`0.05..0.95`), and nested splits. `args` replaces the shell and suppresses `cmd`.
-Otherwise Harbor types the trusted `cmd` text into the shell.
+`active`, and `splits`. Splits add `direction` (`Right`, `Left`, `Bottom`,
+`Top`), `size` (`0.05..0.95`), and nested splits. `args` replaces the shell
+and suppresses `cmd`. Otherwise Harbor types the trusted `cmd` text into the shell.
 See the [layout schema](../plugin/harbor/layout.lua).
 
 Harbor calls custom sources without arguments. They return path strings,
-`{ path, label? }`, or `{ workspace, path?, label? }` records. Layout functions receive
-`{ name, root, domain, window, tab, pane }`. Rule predicates receive `(root, name)`.
+`{ path, label? }`, or `{ workspace, path?, label? }` records. Layout functions
+receive `{ name, root, domain, window, tab, pane }`. Rule predicates receive
+`(root, name)`.
 
 ## Configuration
 
@@ -254,7 +259,7 @@ harbor.setup {
 | `sources.dirs.enabled`            | `boolean`                     | `true`                                                                               | Include pinned directories.                                                                  |
 | `sources.dirs.paths`              | `string[]`                    | `{}`                                                                                 | Non-empty directory paths. Leading `~` expands.                                              |
 | `sources.domains.enabled`         | `boolean`                     | `true`                                                                               | Include configured spawnable mux domains.                                                    |
-| `sources.domains.kinds`           | `string[]`                    | `{ "ssh", "sshmux", "wsl", "unix", "tls", "other" }`                                 | Allowed categories. `"local"` is accepted but omitted by default.                            |
+| `sources.domains.kinds`           | `string[]`                    | `{ "ssh", "sshmux", "wsl", "unix", "tls", "other" }`                                 | Allowed categories. Harbor accepts `"local"` but omits it by default.                        |
 | `sources.domains.ignore`          | `string[]`                    | `{}`                                                                                 | Exact names to exclude.                                                                      |
 | `sources.domains.ignore_patterns` | `string[]`                    | `{}`                                                                                 | Lua patterns to exclude, not regexes.                                                        |
 | `sources.domains.action`          | `"workspace"\|"tab"`          | `"workspace"`                                                                        | Open a domain as its own workspace or a new tab.                                             |
@@ -320,28 +325,28 @@ harbor.setup {
 
 ### Behavior and precedence
 
-Warden logs invalid fields and falls back to defaults for those fields, leaving
-valid options in place. Unknown fields produce warnings and remain. Setup
+Warden logs each invalid field and uses the default value for that field.
+Valid options stay in place. Unknown fields produce warnings and remain. Setup
 starts from schema defaults, normalizes maps by field, and replaces lists.
 Options do not persist. Setup registers events and timers without scanning
 directories or changing workspaces. Loading dependencies may download plugins.
 
 Harbor chooses layouts in this order: an explicit per-call layout, a trusted
 project file, the first matching rule, then the default. Live workspaces win
-over matching saved sessions and directories. It caches zoxide and project
+over matching saved sessions and directories. Harbor caches zoxide and project
 results. `refresh` invalidates that cache.
 
 Data uses `%LOCALAPPDATA%\wezterm\harbor` on Windows (home AppData fallback),
 and `$XDG_STATE_HOME/wezterm/harbor` or `~/.local/state/wezterm/harbor` on Linux
-and macOS. On macOS an existing `~/Library/Application Support/wezterm/harbor`
-(the old default) keeps being used.
+and macOS. On macOS Harbor continues to use an existing
+`~/Library/Application Support/wezterm/harbor` (the old default).
 Harbor creates directories on demand for `history.json` and encoded
 `sessions/*.json` names. Keep data outside the watched config directory.
-Windows directory creation rejects cmd metacharacters.
+On Windows, Harbor rejects cmd metacharacters when it creates directories.
 
-Autosave tracks layout, directory, tab title, foreground program and git branch
-changes, not scrollback-only changes.
-Failed saves are retried. After a partial restore, close, or merge, Harbor
+Autosave tracks changes to layout, directory, tab title, foreground program and
+git branch. It does not track a change that affects only the scrollback.
+Harbor retries failed saves. After a partial restore, close, or merge, Harbor
 blocks autosave for the affected names. That protection survives reloads and
 cache clearing, but not a restart. A successful explicit save accepts the
 current partial layout and clears protection. It can replace a good snapshot,
@@ -350,7 +355,8 @@ targets and before they reschedule.
 
 Fuzzy input replaces the native description, so top hints cannot stay above it.
 Status hints need an adapter and a visible status bar. Harbor never enables a bar
-or falls back to top hints. Disabling hints retains explicit descriptions.
+and never shows top hints in its place. If you disable hints, explicit
+descriptions stay.
 
 ## API reference
 
@@ -383,7 +389,8 @@ Chord is not a dependency.
 ### Events and constants
 
 Events emit `(window, pane, payload)`. Background operations may pass nil
-window/pane. Event-handler errors log instead of aborting the operation.
+window/pane. Harbor logs errors from event handlers and does not abort the
+operation.
 
 | Constant         | Value                         | Meaning                                       |
 | ---------------- | ----------------------------- | --------------------------------------------- |
@@ -401,7 +408,7 @@ window/pane. Event-handler errors log instead of aborting the operation.
 | `harbor.session.saved`           | `{ name }`, plus `kind = "tab"\|"window"` for snapshots.                                                                       |
 | `harbor.session.restored`        | `{ name }`, plus `kind` for snapshots.                                                                                         |
 | `harbor.session.deleted`         | `{ name }`, plus `kind` for snapshots.                                                                                         |
-| `harbor.session.branch_mismatch` | `{ name, mismatches }`. Each mismatch is `{ path, saved, current }`. Emitted after a restore when a pane is on another branch. |
+| `harbor.session.branch_mismatch` | `{ name, mismatches }`. Each mismatch is `{ path, saved, current }`. Fires after a restore when a pane is on another branch.   |
 | `harbor.picker.opened`           | `{ title, count }`. Fires when the selector opens, including reopenings after an action.                                       |
 | `harbor.picker.selected`         | `{ entry }`. Enter accepted an entry (in-picker action keys do not fire it).                                                   |
 | `harbor.picker.canceled`         | `{}`. The selector closed without a choice.                                                                                    |
@@ -431,13 +438,13 @@ mosaic.setup {
 ### A restore is partial or fails
 
 Harbor checks pane trees before spawning anything. Missing local directories
-or unavailable domains cause an error rather than a different destination.
+or unavailable domains cause an error. Harbor does not pick another destination.
 Failures in window or tab creation, splits, titles, focus, zoom, output, or
 scheduling return `false, error` with context. Harbor then logs the full
 error, closes every pane the restore created, and cancels pending command
-replay. It does not switch or emit a success event, so you can retry right away. If the
-rollback cannot close a pane, the partial workspace stays open and autosave
-stays blocked for it. Restore on startup does not roll back, so WezTerm never
+replay. It does not switch or emit a success event, so you can retry right
+away. If the rollback cannot close a pane, the partial workspace stays open and
+autosave stays blocked for it. Restore on startup does not roll back, so WezTerm never
 starts without a window.
 
 A successful return does not guarantee that an editor started. If replay fails
@@ -453,15 +460,16 @@ or oversized. It checks writes before replacing files and keeps `.bak` by
 default. Each write goes to its own temporary file, which Harbor then renames
 over the target. Harbor copies the backup the same way first. Concurrent
 writers therefore cannot corrupt a session (the last complete save wins), and
-the primary is never missing on POSIX systems. On Windows a replacement still takes two renames.
-There is no `fsync`. A power loss can still lose the latest save.
+the primary is never missing on POSIX systems. On Windows a replacement still
+takes two renames. There is no `fsync`. A power loss can still lose the latest
+save.
 
 ### Close or rename reports failure
 
 Close uses `wezterm cli --no-auto-start kill-pane --pane-id ...` with captured
 IDs. If some pane kills fail, Harbor keeps history and path metadata and does
-not emit a full-close event. Merge and saved-session rename failures are reported
-instead of overwriting colliding names.
+not emit a full-close event. If a merge or a saved-session rename fails, Harbor
+reports the failure and does not overwrite the colliding names.
 
 Check **Ctrl+Shift+L**, missing optional executables, and data permissions.
 After publication, update with `wezterm.plugin.update_all()` and reload.
