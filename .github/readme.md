@@ -397,21 +397,21 @@ operation.
 | `harbor.VERSION` | `string`                      | Version of the installed release.             |
 | `harbor.events`  | List of the event names below | Event discovery. Not a registration function. |
 
-| Event                            | Payload                                                                                                                        |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `harbor.workspace.switching`     | `{ name, from }`. Fires before the switch, so a handler can still read the outgoing workspace.                                 |
-| `harbor.workspace.switched`      | `{ name, from }`                                                                                                               |
-| `harbor.workspace.created`       | `{ name, path? }`                                                                                                              |
-| `harbor.workspace.renamed`       | `{ from, to, merged }`                                                                                                         |
-| `harbor.workspace.closed`        | `{ name, panes }`                                                                                                              |
-| `harbor.workspace.forked`        | `{ from, to }`                                                                                                                 |
-| `harbor.session.saved`           | `{ name }`, plus `kind = "tab"\|"window"` for snapshots.                                                                       |
-| `harbor.session.restored`        | `{ name }`, plus `kind` for snapshots.                                                                                         |
-| `harbor.session.deleted`         | `{ name }`, plus `kind` for snapshots.                                                                                         |
-| `harbor.session.branch_mismatch` | `{ name, mismatches }`. Each mismatch is `{ path, saved, current }`. Fires after a restore when a pane is on another branch.   |
-| `harbor.picker.opened`           | `{ title, count }`. Fires when the selector opens, including reopenings after an action.                                       |
-| `harbor.picker.selected`         | `{ entry }`. Enter accepted an entry (in-picker action keys do not fire it).                                                   |
-| `harbor.picker.canceled`         | `{}`. The selector closed without a choice.                                                                                    |
+| Event                            | Payload                                                                                                                      |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `harbor.workspace.switching`     | `{ name, from }`. Fires before the switch, so a handler can still read the outgoing workspace.                               |
+| `harbor.workspace.switched`      | `{ name, from }`                                                                                                             |
+| `harbor.workspace.created`       | `{ name, path? }`                                                                                                            |
+| `harbor.workspace.renamed`       | `{ from, to, merged }`                                                                                                       |
+| `harbor.workspace.closed`        | `{ name, panes }`                                                                                                            |
+| `harbor.workspace.forked`        | `{ from, to }`                                                                                                               |
+| `harbor.session.saved`           | `{ name }`, plus `kind = "tab"\|"window"` for snapshots.                                                                     |
+| `harbor.session.restored`        | `{ name }`, plus `kind` for snapshots.                                                                                       |
+| `harbor.session.deleted`         | `{ name }`, plus `kind` for snapshots.                                                                                       |
+| `harbor.session.branch_mismatch` | `{ name, mismatches }`. Each mismatch is `{ path, saved, current }`. Fires after a restore when a pane is on another branch. |
+| `harbor.picker.opened`           | `{ title, count }`. Fires when the selector opens, including reopenings after an action.                                     |
+| `harbor.picker.selected`         | `{ entry }`. Enter accepted an entry (in-picker action keys do not fire it).                                                 |
+| `harbor.picker.canceled`         | `{}`. The selector closed without a choice.                                                                                  |
 
 ### mosaic integration
 
