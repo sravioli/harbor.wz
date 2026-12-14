@@ -387,7 +387,7 @@ window/pane. Event-handler errors log instead of aborting the operation.
 
 | Constant         | Value                         | Meaning                                       |
 | ---------------- | ----------------------------- | --------------------------------------------- |
-| `harbor.VERSION` | `"0.1.0"`                     | Plugin version string.                        |
+| `harbor.VERSION` | `string`                      | Version of the installed release.             |
 | `harbor.events`  | List of the event names below | Event discovery. Not a registration function. |
 
 | Event                            | Payload                                                                                                                        |
