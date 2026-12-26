@@ -212,6 +212,20 @@ describe("harbor.session.restore reliability", function()
     assert.are.equal("nvim '\\\\\\'; echo INJECTED; echo \\\\\\''\r", p.sent[1])
   end)
 
+  it("refuses to replay in cmd.exe what it cannot quote", function()
+    for arg, line in pairs { ["%PATH%"] = false, ['x"&calc'] = false, ["a b"] = 'nvim "a b"\r' } do
+      local d = doc()
+      d.windows[1].tabs[1].root = leaf { process = { name = "nvim", argv = { "nvim", arg } } }
+      assert.is_true(restore.workspace(d))
+      local p = fixture.windows[#fixture.windows].items[1].first
+      function p:get_foreground_process_info()
+        return { executable = "C:\\Windows\\System32\\cmd.exe" }
+      end
+      wt._run_timers()
+      assert.equal(line or nil, (p.sent or {})[1], arg)
+    end
+  end)
+
   it("reports timer scheduling failure as an incomplete restore", function()
     local d = doc()
     d.windows[1].tabs[1].root = leaf {

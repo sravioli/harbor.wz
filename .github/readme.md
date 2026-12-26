@@ -176,7 +176,9 @@ Restore only session files you trust. An allowlisted program can execute command
 through its arguments or configuration. The allowlist is not a sandbox.
 Disable replay if that is unsuitable for your setup. Harbor rejects saved
 arguments that contain control characters (other than tab), but cannot judge
-what a program does with the rest.
+what a program does with the rest. In a Windows `cmd` pane, Harbor does not
+replay a command whose arguments contain `%` or `"`, because `cmd` cannot quote
+them safely.
 
 Scrollback can hold secrets. On Linux and macOS Harbor restricts the
 `sessions` directory to its owner (`chmod 700`) the first time it writes there.

@@ -96,7 +96,12 @@ local function fill(pane, leaf, ctx)
           return
         end
         local ok, err = pcall(function()
-          local line = process.join(argv, shell_style(pane))
+          local style = shell_style(pane)
+          -- cmd.exe expands `%VAR%` and ends a quoted argument at any `"`.
+          if style == "cmd" and table.concat(argv):find '[%%"]' then
+            error('cmd.exe cannot safely quote an argument with % or "', 0)
+          end
+          local line = process.join(argv, style)
           log:info("relaunching %s", leaf.process.name)
           pane:send_text(line .. "\r")
         end)
