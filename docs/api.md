@@ -584,7 +584,7 @@ _Returns:_
 harbor.action.next() -> action: table
 ```
 
-Deprecated alias of `cycle_next()`, removed in 1.0.
+Deprecated alias of `cycle_next()`, removed in 2.0.
 
 _Returns:_
 
@@ -596,7 +596,7 @@ _Returns:_
 harbor.action.prev() -> action: table
 ```
 
-Deprecated alias of `cycle_prev()`, removed in 1.0.
+Deprecated alias of `cycle_prev()`, removed in 2.0.
 
 _Returns:_
 

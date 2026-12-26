@@ -59,8 +59,6 @@ end
 
 local FALLBACK = { workspace = "W", saved = "S", tab = "T", window = "[]", dir = "D", domain = "@" }
 
----@param kind string
----@return string
 local ICONS = {
   workspace = { "Workspace", "cod_briefcase" },
   saved = { "Session.saved", "md_content_save" },
@@ -70,6 +68,8 @@ local ICONS = {
   domain = { "Hostname", "md_server_network" },
 }
 
+---@param kind string
+---@return string
 local function icon(kind)
   local spec = ICONS[kind]
   local glyph = spec and util.icon(spec[1], spec[2]) or ""

@@ -387,7 +387,7 @@ local function deprecated(old, new)
   end
 end
 
----Deprecated alias of `cycle_next()`, removed in 1.0.
+---Deprecated alias of `cycle_next()`, removed in 2.0.
 ---@deprecated
 ---@return table action key assignment for `config.keys`
 function M.action.next()
@@ -395,7 +395,7 @@ function M.action.next()
   return M.action.cycle_next()
 end
 
----Deprecated alias of `cycle_prev()`, removed in 1.0.
+---Deprecated alias of `cycle_prev()`, removed in 2.0.
 ---@deprecated
 ---@return table action key assignment for `config.keys`
 function M.action.prev()
