@@ -17,6 +17,8 @@ describe("harbor.session.capture", function()
     it("drops OSC, DCS, cursor movement and C0 controls", function()
       local s = "a\27]0;title\7b\27]52;c;ZXZpbA==\27\\c\27[2J\27[10;5Hd\27P1$r\27\\e\27=f\1\127g"
       assert.are.equal("abcdefg", capture.sanitize(s))
+      -- U+009B is CSI on its own; the same bytes inside other characters stay.
+      assert.are.equal("a2Jb\u{e9}\u{15b}", capture.sanitize "a\u{9b}2Jb\u{e9}\u{15b}")
     end)
 
     it("handles non-strings", function()
@@ -28,6 +30,13 @@ describe("harbor.session.capture", function()
     it("removes trailing blank (and colour-only) lines", function()
       assert.are.equal("a\nb", capture.trim("a\nb\n  \n\27[0m\n", 0))
       assert.are.equal("", capture.trim("\n\n", 0))
+    end)
+
+    it("stays fast on a full scrollback that ends in blank lines", function()
+      local body = ("x"):rep(200) .. ("\n" .. ("x"):rep(200)):rep(3499)
+      local started = os.clock()
+      assert.are.equal(body, capture.trim(body .. ("\n"):rep(40), 0))
+      assert.is_true(os.clock() - started < 1) -- took 28 s before
     end)
 
     it("keeps whole lines from the end within the byte cap", function()

@@ -29,7 +29,9 @@ function M.sanitize(text)
     local esc = text:find("\27", i, true)
     local chunk = text:sub(i, (esc or n + 1) - 1)
     -- C0 controls except tab / newline / carriage return, and DEL.
-    out[#out + 1] = chunk:gsub("[%z\1-\8\11\12\14-\26\28-\31\127]", "")
+    -- Then C1 controls: WezTerm runs U+009B like `ESC [`, even as UTF-8.
+    chunk = chunk:gsub("[%z\1-\8\11\12\14-\26\28-\31\127]", "")
+    out[#out + 1] = chunk:gsub("\194[\128-\159]", "")
     if not esc then
       break
     end
@@ -67,14 +69,20 @@ end
 ---@param max_bytes integer
 ---@return string
 function M.trim(text, max_bytes)
-  while text ~= "" do
-    local last = text:match "([^\n]*)$"
-    if last:gsub("\27%[[%d;:]*m", ""):match "^%s*$" then
-      text = #last == #text and "" or text:sub(1, #text - #last - 1)
-    else
+  -- Walk back from the end: a pattern anchored only at `$` rescans the whole
+  -- text for every blank line, which takes seconds on a full scrollback.
+  local stop = #text
+  while stop > 0 do
+    local newline = stop
+    while newline > 0 and text:byte(newline) ~= 10 do
+      newline = newline - 1
+    end
+    if not text:sub(newline + 1, stop):gsub("\27%[[%d;:]*m", ""):match "^%s*$" then
       break
     end
+    stop = math.max(0, newline - 1)
   end
+  text = text:sub(1, stop)
   if max_bytes > 0 and #text > max_bytes then
     text = text:sub(-max_bytes)
     local nl = text:find "\n"
