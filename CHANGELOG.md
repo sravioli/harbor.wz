@@ -2,6 +2,18 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [1.0.1](https://github.com/sravioli/harbor.wz/compare/aa7b6e004208d40d0bb00b56accb78ea322bd88c..1.0.1) - 2026-12-26
+#### Bug Fixes
+- (**capture**) trim a full scrollback fast and strip C1 controls - ([6f71f9e](https://github.com/sravioli/harbor.wz/commit/6f71f9e2f7d09b3074c8e5287eee06c5a2b15875)) - sravioli
+- (**restore**) refuse to replay in cmd.exe what it cannot quote - ([63549a5](https://github.com/sravioli/harbor.wz/commit/63549a5e1ba56085af035d1de773469b3802b917)) - sravioli
+#### Documentation
+- (**api**) move the removal of next() and prev() to 2.0 - ([bf201f9](https://github.com/sravioli/harbor.wz/commit/bf201f90689725cb8bfba57740084bfc235d7188)) - sravioli
+- (**readme**) rewrite in plain language - ([aa7b6e0](https://github.com/sravioli/harbor.wz/commit/aa7b6e004208d40d0bb00b56accb78ea322bd88c)) - sravioli
+#### Style
+- (**readme**) realign events table - ([44f57f8](https://github.com/sravioli/harbor.wz/commit/44f57f8aa58872f70e50d8b284b0c87ada98612d)) - sravioli
+
+- - -
+
 ## [1.0.0](https://github.com/sravioli/harbor.wz/compare/4b04a9d75fb4209943fbb609522a0a8fbc1580e1..1.0.0) - 2026-12-14
 #### Bug Fixes
 - (**capture**) skip processes the store would reject - ([bd1a16a](https://github.com/sravioli/harbor.wz/commit/bd1a16ab79b55cbc315dc8a27cbc1f593087db0e)) - sravioli
